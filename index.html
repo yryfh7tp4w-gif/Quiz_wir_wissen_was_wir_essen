@@ -1,0 +1,2731 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AES Lern-App & Klassen-Quiz Show – Ernährung & Nährstoffe</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --primary: #2b7a5b;
+      --primary-dark: #1f5c44;
+      --primary-light: #e6f4ee;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(0,0,0,0.07), 0 8px 10px -6px rgba(0,0,0,0.04);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 60px;
+      transition: background 0.4s ease;
+    }
+
+    body.classroom-active {
+      background: radial-gradient(circle at top left, #1e293b, #0f172a 70%);
+      color: #f8fafc;
+      padding: 16px 20px 40px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      transition: max-width 0.35s ease;
+    }
+
+    body.classroom-active .container {
+      max-width: 1120px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    body.classroom-active header {
+      display: none;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      color: var(--text);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    /* Stats Bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    body.classroom-active .stats-bar {
+      display: none;
+    }
+
+    .stat-box {
+      background: var(--card);
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      animation: fadeSlideUp 0.35s ease;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Classroom Banner on Start */
+    .classroom-hero {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: white;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .classroom-hero::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      right: -10%;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.25), transparent 70%);
+      pointer-events: none;
+    }
+
+    .btn-show {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 22px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-show:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 10px 22px rgba(234, 88, 12, 0.45);
+    }
+
+    /* Start / Setup Screen */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      margin: 16px 0 24px;
+    }
+
+    .cat-btn {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .cat-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .cat-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(43, 122, 91, 0.15);
+    }
+
+    .cat-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      display: block;
+    }
+
+    .cat-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .mode-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      font-family: inherit;
+    }
+
+    .btn:hover { background: var(--primary-dark); }
+    .btn:active { transform: scale(0.98); }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      margin-bottom: 20px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Question */
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-tag {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .q-type-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .q-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #fff;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .option-item:hover:not(.disabled) {
+      border-color: var(--primary);
+      background: #f8fafc;
+    }
+
+    .option-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-item.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532d;
+    }
+
+    .option-item.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #7f1d1d;
+    }
+
+    .option-item.missed {
+      border-color: var(--success);
+      border-style: dashed;
+      background: #f0fdf4;
+    }
+
+    .option-marker {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 6px;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      margin-top: 1px;
+      background: white;
+    }
+
+    .option-item.single .option-marker {
+      border-radius: 50%;
+    }
+
+    .option-item.selected .option-marker {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: white;
+    }
+
+    .option-item.correct .option-marker {
+      border-color: var(--success);
+      background: var(--success);
+      color: white;
+    }
+
+    .option-item.wrong .option-marker {
+      border-color: var(--danger);
+      background: var(--danger);
+      color: white;
+    }
+
+    /* Feedback box */
+    .feedback-box {
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: none;
+      font-size: 0.94rem;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.ok {
+      background: var(--success-bg);
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+    .feedback-box.bad {
+      background: var(--danger-bg);
+      border: 1px solid #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Flashcards */
+    .flashcard {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .flashcard:hover { border-color: var(--primary); }
+    .fc-q { font-weight: 700; font-size: 1.1rem; margin-bottom: 10px; }
+    .fc-a {
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 12px;
+      margin-top: 12px;
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+    .fc-exp {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 400;
+      margin-top: 6px;
+    }
+
+    /* Summary */
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      border: 6px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .score-num { font-size: 1.8rem; font-weight: 800; color: var(--primary-dark); }
+    .score-sub { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+
+    /* =========================================================
+       CLASSROOM SHOW MODE (BEAMER / SMARTBOARD)
+       ========================================================= */
+    .show-card {
+      background: rgba(30, 41, 59, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 32px;
+      color: #f8fafc;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .team-setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .team-input-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .team-input-card:focus-within {
+      transform: translateY(-2px);
+      border-color: #f59e0b;
+    }
+
+    .team-input {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: white;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .team-input:focus {
+      outline: none;
+      border-color: #f59e0b;
+      background: rgba(255,255,255,0.14);
+    }
+
+    .show-select {
+      background: rgba(15, 23, 42, 0.8);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    /* Live Scoreboard Bar (clean, calm, without "AM ZUG" bounce) */
+    .scoreboard-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .team-pill {
+      background: rgba(15, 23, 42, 0.75);
+      border: 2px solid rgba(255,255,255,0.14);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .team-pill.pulse-point {
+      animation: scoreBounce 0.45s ease;
+    }
+
+    @keyframes scoreBounce {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    .team-score-val {
+      font-size: 1.7rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Show Question & Timer */
+    .show-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .timer-ring-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .timer-number {
+      font-size: 1.3rem;
+      font-weight: 900;
+      min-width: 36px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-number.warning {
+      color: #f87171;
+      animation: pulseWarn 0.6s infinite alternate;
+    }
+
+    @keyframes pulseWarn {
+      from { transform: scale(1); }
+      to { transform: scale(1.18); }
+    }
+
+    .show-question-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 28px 32px;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    .show-q-text {
+      font-size: clamp(1.35rem, 2.5vw, 1.95rem);
+      font-weight: 800;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+
+    /* Colorful Kahoot-style Tiles for Beamer */
+    .show-options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .show-tile {
+      border: none;
+      border-radius: 16px;
+      padding: 20px 22px;
+      color: white;
+      font-family: inherit;
+      font-size: clamp(1.05rem, 1.6vw, 1.28rem);
+      font-weight: 700;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s, filter 0.3s, box-shadow 0.2s;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+      animation: tileEntrance 0.4s backwards;
+      position: relative;
+    }
+
+    .show-tile:nth-child(1) { background: linear-gradient(135deg, #e11d48, #be123c); animation-delay: 0.04s; }
+    .show-tile:nth-child(2) { background: linear-gradient(135deg, #2563eb, #1d4ed8); animation-delay: 0.10s; }
+    .show-tile:nth-child(3) { background: linear-gradient(135deg, #d97706, #b45309); animation-delay: 0.16s; }
+    .show-tile:nth-child(4) { background: linear-gradient(135deg, #059669, #047857); animation-delay: 0.22s; }
+    .show-tile:nth-child(5) { background: linear-gradient(135deg, #7c3aed, #6d28d9); animation-delay: 0.28s; }
+
+    @keyframes tileEntrance {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .show-tile:hover:not(.locked) {
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.38);
+    }
+
+    .show-tile.locked {
+      cursor: default;
+    }
+
+    .show-tile.dimmed {
+      opacity: 0.28;
+      filter: grayscale(65%);
+      transform: scale(0.97);
+    }
+
+    .show-tile.revealed-correct {
+      opacity: 1 !important;
+      filter: none !important;
+      background: linear-gradient(135deg, #16a34a, #15803d) !important;
+      box-shadow: 0 0 0 4px #86efac, 0 16px 32px rgba(22, 163, 74, 0.5) !important;
+      transform: scale(1.025);
+      animation: correctPulse 0.6s ease;
+    }
+
+    @keyframes correctPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.05); }
+      100% { transform: scale(1.025); }
+    }
+
+    .tile-shape {
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .show-explanation {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      font-size: 1.05rem;
+      color: #ecfdf5;
+      animation: fadeSlideUp 0.3s ease;
+    }
+
+    .award-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .award-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-award {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      color: white;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.12s, filter 0.12s;
+    }
+    .btn-award:hover { transform: scale(1.05); filter: brightness(1.1); }
+    .btn-award.awarded {
+      box-shadow: 0 0 0 3px white;
+    }
+
+    /* =========================================================
+       GRAND FINALE / SIEGEREHRUNG (SPECTACULAR STAGE)
+       ========================================================= */
+    .finale-stage {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.28), rgba(15, 23, 42, 0.96) 65%);
+      border: 2px solid rgba(251, 191, 36, 0.45);
+    }
+
+    /* Rotating Spotlight Rays behind Podium */
+    .spotlight-rays {
+      position: absolute;
+      top: -140px;
+      left: 50%;
+      width: 900px;
+      height: 900px;
+      transform: translateX(-50%);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(251, 191, 36, 0.12) 0deg 12deg,
+        transparent 12deg 24deg
+      );
+      border-radius: 50%;
+      animation: spinRays 26s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes spinRays {
+      from { transform: translateX(-50%) rotate(0deg); }
+      to { transform: translateX(-50%) rotate(360deg); }
+    }
+
+    .finale-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Drumroll Suspense Overlay before Podium reveals */
+    .suspense-box {
+      padding: 48px 20px;
+      animation: fadeSlideUp 0.4s ease;
+    }
+
+    .drumroll-icon {
+      font-size: 4.5rem;
+      display: inline-block;
+      animation: drumShake 0.25s infinite alternate;
+    }
+
+    @keyframes drumShake {
+      from { transform: rotate(-10deg) scale(0.95); }
+      to { transform: rotate(10deg) scale(1.08); }
+    }
+
+    .suspense-bar {
+      width: 280px;
+      max-width: 85%;
+      height: 12px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 999px;
+      margin: 20px auto 0;
+      overflow: hidden;
+    }
+
+    .suspense-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b);
+      border-radius: 999px;
+      animation: fillSuspense 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fillSuspense {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    /* Animated Crown & Winner Banner */
+    .winner-banner {
+      display: inline-block;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(234, 88, 12, 0.25));
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      padding: 10px 24px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      animation: bannerDrop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+
+    @keyframes bannerDrop {
+      from { opacity: 0; transform: translateY(-25px) scale(0.8); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .crown-float {
+      display: inline-block;
+      font-size: 2.8rem;
+      animation: crownBounce 1.4s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.8));
+    }
+
+    @keyframes crownBounce {
+      from { transform: translateY(0) rotate(-4deg) scale(1); }
+      to { transform: translateY(-9px) rotate(4deg) scale(1.12); }
+    }
+
+    .podium-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 18px;
+      margin: 26px 0 30px;
+      min-height: 270px;
+    }
+
+    .podium-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 185px;
+      opacity: 0;
+      transform: translateY(70px) scale(0.9);
+    }
+
+    .podium-col.reveal-step {
+      animation: podiumSlam 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes podiumSlam {
+      0% { opacity: 0; transform: translateY(75px) scale(0.88); }
+      70% { opacity: 1; transform: translateY(-8px) scale(1.03); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .podium-block {
+      width: 100%;
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: white;
+      padding: 14px;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Shimmer sweep on 1st place block */
+    .podium-col.rank-1 .podium-block::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      transform: skewX(-25deg);
+      animation: shimmerSweep 2.4s ease-in-out infinite;
+    }
+
+    @keyframes shimmerSweep {
+      0% { left: -100%; }
+      55%, 100% { left: 160%; }
+    }
+
+    .podium-col.rank-1 .podium-block {
+      box-shadow: 0 0 35px rgba(250, 204, 21, 0.45), 0 16px 36px rgba(0,0,0,0.5);
+      border-top: 3px solid #fde047;
+    }
+
+    /* Confetti & Fireworks Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .card, .show-card { padding: 20px 16px; }
+      h1 { font-size: 1.45rem; }
+      .show-options-grid { grid-template-columns: 1fr; }
+      .podium-col { width: 105px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="badge">AES · Klassenarbeitstrainer</div>
+      <h1>Ernährung &amp; Nährstoffe Quiz</h1>
+      <p class="subtitle">Alle Schülerfragen geprüft, bereinigt &amp; ohne Doppelungen</p>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat-box">
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">Fragen im Pool</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="stat-mastered">0</div>
+        <div class="stat-label">Gemeistert</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="stat-streak">0 🔥</div>
+        <div class="stat-label">Serie</div>
+      </div>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="screen-start" class="card">
+      <!-- Classroom Mode Entry Banner -->
+      <div class="classroom-hero">
+        <div>
+          <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:#fbbf24; margin-bottom:4px;">
+            ✨ Beamer &amp; Smartboard Modus
+          </div>
+          <div style="font-size:1.25rem; font-weight:800; margin-bottom:2px;">Klassen-Quiz Show spielen</div>
+          <div style="font-size:0.88rem; color:#cbd5e1;">Team-Duell mit Live-Punktestand, Countdown, Soundeffekten &amp; großer Siegerehrung!</div>
+        </div>
+        <button class="btn-show" onclick="openClassroomSetup()">🏆 Klassen-Modus starten</button>
+      </div>
+
+      <h2 style="font-size: 1.2rem; margin-bottom: 6px;">1. Themenbereich wählen (Einzeltraining)</h2>
+      <p style="color: var(--muted); font-size: 0.9rem;">Wähle ein Thema aus oder trainiere alle Fragen gemischt:</p>
+
+      <div class="category-grid" id="category-grid"></div>
+
+      <h2 style="font-size: 1.2rem; margin-bottom: 10px;">2. Lernmodus starten</h2>
+      <div class="mode-row">
+        <button class="btn" onclick="startQuiz('all')">🎮 Solo-Quiz starten</button>
+        <button class="btn btn-outline" id="btn-retry-wrong" onclick="startQuiz('wrong')">🔁 Fehler wiederholen (<span id="wrong-count">0</span>)</button>
+        <button class="btn btn-secondary" onclick="openFlashcards()">📖 Spickzettel / Lernkarten</button>
+      </div>
+      <div style="text-align: right;">
+        <button onclick="resetProgress()" style="background:none;border:none;color:var(--muted);font-size:0.8rem;cursor:pointer;text-decoration:underline;">Lernstand zurücksetzen</button>
+      </div>
+    </div>
+
+    <!-- SOLO QUIZ SCREEN -->
+    <div id="screen-quiz" class="card hidden">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="q-counter">Frage 1 von 10</span>
+          <span id="q-score-live">Punkte: 0</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="q-meta">
+        <span class="q-tag" id="q-category">Kategorie</span>
+        <span class="q-type-hint" id="q-hint">Eine Antwort wählen</span>
+      </div>
+
+      <div class="q-text" id="q-text">Fragetext</div>
+
+      <div class="options-list" id="options-list"></div>
+
+      <div class="feedback-box" id="feedback-box">
+        <span class="feedback-title" id="feedback-title"></span>
+        <span id="feedback-text"></span>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-secondary" onclick="goHome()">← Übersicht</button>
+        <button class="btn" id="btn-submit" onclick="submitAnswer()">Antwort prüfen</button>
+        <button class="btn hidden" id="btn-next" onclick="nextQuestion()">Nächste Frage →</button>
+      </div>
+    </div>
+
+    <!-- SOLO RESULT SCREEN -->
+    <div id="screen-result" class="card hidden" style="text-align: center;">
+      <div class="score-circle">
+        <div class="score-num" id="res-percent">0%</div>
+        <div class="score-sub">RICHTIG</div>
+      </div>
+      <h2 id="res-title" style="margin-bottom: 8px;">Runde beendet!</h2>
+      <p id="res-detail" style="color: var(--muted); margin-bottom: 24px;"></p>
+
+      <div class="mode-row" style="justify-content: center;">
+        <button class="btn" onclick="goHome()">Zurück zur Übersicht</button>
+        <button class="btn btn-outline" id="res-retry-btn" onclick="startQuiz('wrong')">Falsche Fragen üben</button>
+      </div>
+    </div>
+
+    <!-- FLASHCARDS SCREEN -->
+    <div id="screen-cards" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="font-size:1.25rem;">📖 Alle Fragen &amp; Musterlösungen</h2>
+          <p style="font-size:0.88rem; color:var(--muted);">Klicke auf eine Karte, um die Lösung ein- oder auszublenden.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="goHome()">← Zurück</button>
+      </div>
+      <div id="flashcards-list"></div>
+    </div>
+
+    <!-- =========================================================
+         CLASSROOM SETUP SCREEN
+         ========================================================= -->
+    <div id="screen-show-setup" class="show-card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+        <div>
+          <span style="background:rgba(245,158,11,0.2); color:#fbbf24; padding:4px 12px; border-radius:999px; font-size:0.78rem; font-weight:800; text-transform:uppercase;">
+            Klassen-Quiz Show
+          </span>
+          <h2 style="font-size:1.75rem; font-weight:900; margin-top:6px;">Teams &amp; Spielregeln einrichten</h2>
+        </div>
+        <button class="btn btn-secondary" onclick="exitClassroom()">← Zurück zur Lern-App</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-bottom:20px; background:rgba(15,23,42,0.55); padding:16px; border-radius:16px;">
+        <div>
+          <label style="display:block; font-size:0.82rem; color:#94a3b8; font-weight:700; margin-bottom:6px;">Anzahl Teams</label>
+          <select id="show-team-count" class="show-select" style="width:100%;" onchange="renderTeamInputs()">
+            <option value="2">2 Teams (Duell)</option>
+            <option value="3">3 Teams</option>
+            <option value="4" selected>4 Teams (Tischgruppen)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.82rem; color:#94a3b8; font-weight:700; margin-bottom:6px;">Themenbereich</label>
+          <select id="show-category" class="show-select" style="width:100%;"></select>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.82rem; color:#94a3b8; font-weight:700; margin-bottom:6px;">Anzahl Fragen</label>
+          <select id="show-q-limit" class="show-select" style="width:100%;">
+            <option value="10">10 Fragen (Kurzrunde)</option>
+            <option value="16" selected>16 Fragen (Standard)</option>
+            <option value="24">24 Fragen (Große Show)</option>
+            <option value="999">Alle Fragen im Thema</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.82rem; color:#94a3b8; font-weight:700; margin-bottom:6px;">Bedenkzeit pro Frage</label>
+          <select id="show-timer-sec" class="show-select" style="width:100%;">
+            <option value="20">20 Sekunden</option>
+            <option value="30" selected>30 Sekunden</option>
+            <option value="45">45 Sekunden</option>
+            <option value="0">Ohne Zeitlimit</option>
+          </select>
+        </div>
+      </div>
+
+      <h3 style="font-size:1.05rem; margin-bottom:4px; color:#e2e8f0;">Teamnamen anpassen:</h3>
+      <div class="team-setup-grid" id="team-inputs-grid"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:20px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.95rem; color:#cbd5e1;">
+          <input type="checkbox" id="show-sound-toggle" checked style="width:18px; height:18px; accent-color:#f59e0b;" />
+          🔊 Show-Soundeffekte aktivieren
+        </label>
+        <button class="btn-show" style="font-size:1.15rem; padding:16px 32px;" onclick="startClassroomShow()">
+          🚀 Quiz-Show starten!
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         CLASSROOM GAMEPLAY SCREEN
+         ========================================================= -->
+    <div id="screen-show-play" class="show-card hidden">
+      <!-- Top Controls & Progress -->
+      <div class="show-topbar">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span id="show-q-badge" style="background:rgba(255,255,255,0.12); padding:6px 14px; border-radius:999px; font-weight:800; font-size:0.9rem;">
+            Frage 1 / 16
+          </span>
+          <span id="show-cat-badge" style="background:rgba(43,122,91,0.45); color:#6ee7b7; padding:6px 14px; border-radius:999px; font-weight:700; font-size:0.88rem;">
+            Kategorie
+          </span>
+          <span id="show-multi-badge" class="hidden" style="background:rgba(245,158,11,0.25); color:#fcd34d; padding:6px 14px; border-radius:999px; font-weight:800; font-size:0.85rem;">
+            ☑️ Mehrfachauswahl!
+          </span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="timer-ring-wrap" id="show-timer-box">
+            <span>⏱️</span>
+            <span class="timer-number" id="show-timer-val">30</span>
+            <button onclick="toggleTimerPause()" id="btn-timer-pause" style="background:rgba(255,255,255,0.12); border:none; color:white; border-radius:8px; padding:4px 8px; cursor:pointer; font-size:0.8rem;">⏸</button>
+          </div>
+          <button onclick="toggleSoundQuick()" id="btn-sound-icon" title="Ton an/aus" style="background:rgba(255,255,255,0.12); border:none; color:white; border-radius:10px; padding:8px 12px; cursor:pointer; font-size:1rem;">🔊</button>
+          <button onclick="confirmExitShow()" style="background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; border-radius:10px; padding:8px 12px; cursor:pointer; font-weight:700; font-size:0.85rem;">Beenden</button>
+        </div>
+      </div>
+
+      <!-- Live Scoreboard (all teams equal, no "AM ZUG" animation) -->
+      <div class="scoreboard-bar" id="show-scoreboard"></div>
+
+      <!-- Question Display -->
+      <div class="show-question-box">
+        <div class="show-q-text" id="show-q-text">Fragetext</div>
+      </div>
+
+      <!-- Big Beamer Option Tiles -->
+      <div class="show-options-grid" id="show-options-grid"></div>
+
+      <!-- Explanation after Reveal -->
+      <div class="show-explanation hidden" id="show-explanation">
+        <strong style="color:#6ee7b7; display:block; margin-bottom:4px;">💡 Erklärung für die Klasse:</strong>
+        <span id="show-exp-text"></span>
+      </div>
+
+      <!-- Teacher Controls & Point Awarding -->
+      <div class="award-bar">
+        <div id="award-section" class="hidden" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span style="font-weight:800; font-size:0.92rem; color:#e2e8f0;">🏅 +100 Punkte vergeben an:</span>
+          <div class="award-btns" id="award-btns"></div>
+        </div>
+        <div id="pre-reveal-hint" style="color:#94a3b8; font-size:0.9rem; font-weight:600;">
+          Klicke auf eine Kachel oder auf „Lösung auflösen“
+        </div>
+
+        <div style="display:flex; gap:10px; margin-left:auto;">
+          <button class="btn-show" id="btn-show-reveal" onclick="revealShowAnswer()">✨ Lösung auflösen</button>
+          <button class="btn hidden" id="btn-show-next" style="font-size:1.05rem; padding:13px 24px;" onclick="nextShowQuestion()">Nächste Frage →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         CLASSROOM PODIUM / GRAND FINALE SCREEN
+         ========================================================= -->
+    <div id="screen-show-podium" class="show-card finale-stage hidden" style="text-align:center;">
+      <div class="spotlight-rays"></div>
+
+      <div class="finale-content">
+        <!-- Step 1: Drumroll Suspense -->
+        <div id="finale-suspense" class="suspense-box">
+          <div class="drumroll-icon">🥁</div>
+          <h2 style="font-size:1.8rem; font-weight:900; margin-top:12px; color:#fde047;">Die Punkte werden ausgezählt...</h2>
+          <p style="color:#cbd5e1; margin-top:6px;">Wer holt sich den AES-Klassenpokal?</p>
+          <div class="suspense-bar">
+            <div class="suspense-fill"></div>
+          </div>
+        </div>
+
+        <!-- Step 2: Grand Podium & Fireworks -->
+        <div id="finale-reveal" class="hidden">
+          <div class="winner-banner">
+            <span style="font-size:0.85rem; font-weight:900; text-transform:uppercase; letter-spacing:0.12em; color:#fde047;">
+              ✨ Große AES-Siegerehrung ✨
+            </span>
+          </div>
+
+          <h2 style="font-size:2.3rem; font-weight:900; margin-bottom:6px; text-shadow:0 4px 18px rgba(0,0,0,0.5);" id="podium-winner-title">
+            Herzlichen Glückwunsch!
+          </h2>
+          <p style="color:#cbd5e1; font-size:1.05rem;">Stark gespielt – ihr seid top vorbereitet für die Klassenarbeit!</p>
+
+          <div class="podium-wrap" id="podium-wrap"></div>
+
+          <div id="other-teams-list" style="max-width:480px; margin:0 auto 24px; display:flex; flex-direction:column; gap:8px;"></div>
+
+          <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:12px;">
+            <button class="btn-show" onclick="triggerFinaleCelebration()">🎆 Feuerwerk nochmal zünden!</button>
+            <button class="btn" onclick="openClassroomSetup()">🔄 Neue Runde starten</button>
+            <button class="btn btn-secondary" onclick="exitClassroom()">Zurück zur Einzel-LernApp</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      // --- 1. Nährstoffgruppen & Grundbegriffe ---
+      {
+        id: 1,
+        category: "Nährstoffgruppen",
+        multi: true,
+        question: "Welche Nahrungsgruppen gehören zu den Makro- und Mikronährstoffen?",
+        options: [
+          "Baustoffe",
+          "Brennstoffe",
+          "Wirk- und Regelstoffe",
+          "Energiestoffe (als eigene 4. Gruppe)"
+        ],
+        correct: [0, 1, 2],
+        explanation: "Man teilt Nährstoffe nach ihrer Aufgabe im Körper in drei Hauptgruppen ein: Baustoffe, Brennstoffe sowie Wirk- und Regelstoffe."
+      },
+      {
+        id: 2,
+        category: "Nährstoffgruppen",
+        multi: true,
+        question: "Welche Nährstoffe gehören zu den Baustoffen?",
+        options: [
+          "Eiweiße (Proteine)",
+          "Wasser (und Mineralstoffe)",
+          "Kohlenhydrate",
+          "Vitamine"
+        ],
+        correct: [0, 1],
+        explanation: "Baustoffe sind vor allem Eiweiße, Mineralstoffe und Wasser. Kohlenhydrate und Fette sind primär Brennstoffe, Vitamine sind Wirk- und Regelstoffe."
+      },
+      {
+        id: 3,
+        category: "Nährstoffgruppen",
+        multi: true,
+        question: "Welche Nährstoffe sind die wichtigsten Brennstoffe (Energielieferanten)?",
+        options: [
+          "Kohlenhydrate",
+          "Fette",
+          "Mineralstoffe",
+          "Vitamine"
+        ],
+        correct: [0, 1],
+        explanation: "Kohlenhydrate und Fette sind die Haupt-Brennstoffe. (Eiweiß kann im Notfall auch Energie liefern, ist aber primär ein Baustoff.)"
+      },
+      {
+        id: 4,
+        category: "Nährstoffgruppen",
+        multi: true,
+        question: "Welche Nährstoffe sind KEINE Wirk- und Regelstoffe?",
+        options: [
+          "Kohlenhydrate",
+          "Fette",
+          "Eiweiße",
+          "Vitamine",
+          "Mineralstoffe"
+        ],
+        correct: [0, 1, 2],
+        explanation: "Wirk- und Regelstoffe sind Vitamine, Mineralstoffe (und Wasser). Kohlenhydrate, Fette und Eiweiße zählen nicht dazu."
+      },
+      {
+        id: 5,
+        category: "Nährstoffgruppen",
+        multi: true,
+        question: "Was sind die Hauptaufgaben von Brennstoffen?",
+        options: [
+          "Sie liefern Energie für Stoffwechsel und körperliche Aktivitäten",
+          "Sie halten die Körpertemperatur bei ca. 37 °C konstant",
+          "Sie sind direkt am Aufbau von Knochen und Zähnen beteiligt"
+        ],
+        correct: [0, 1],
+        explanation: "Brennstoffe liefern Energie für Bewegung, Organfunktionen und Wärme. Der Aufbau von Knochen und Gewebe ist Aufgabe der Baustoffe."
+      },
+      {
+        id: 6,
+        category: "Nährstoffgruppen",
+        multi: true,
+        question: "Was sind die Hauptaufgaben von Baustoffen?",
+        options: [
+          "Aufbau und Erhalt des Körpers",
+          "Zell- und Gewebeaufbau",
+          "Wasser dient als Transport- und Lösungsmittel sowie zur Wärmeregulierung",
+          "Sie liefern den Hauptteil der täglichen Bewegungsenergie"
+        ],
+        correct: [0, 1, 2],
+        explanation: "Baustoffe bilden Zellen, Gewebe, Muskeln und Knochen. Wasser sorgt zusätzlich für Transport und Kühlung."
+      },
+
+      // --- 2. Eiweiße, Fette, Kohlenhydrate & Ballaststoffe ---
+      {
+        id: 7,
+        category: "Makronährstoffe",
+        multi: false,
+        question: "Wo stecken besonders viele gesunde Eiweiße?",
+        options: [
+          "Fleisch, Fisch, Eier, Milchprodukte sowie Hülsenfrüchte und Nüsse",
+          "Öl, Butter, Schokolade und Süßigkeiten",
+          "Limonade, Weißbrot und Gummibärchen"
+        ],
+        correct: [0],
+        explanation: "Tierische Eiweißquellen sind Fisch, Fleisch, Eier und Milchprodukte; pflanzliche Eiweißlieferanten sind Hülsenfrüchte, Nüsse und Vollkorn."
+      },
+      {
+        id: 8,
+        category: "Makronährstoffe",
+        multi: false,
+        question: "Welches Lebensmittel hat die höchste biologische Wertigkeit (Referenzwert 100)?",
+        options: [
+          "Hühnerei",
+          "Pflanzliches Eiweiß allein",
+          "Süßigkeiten"
+        ],
+        correct: [0],
+        explanation: "Das Hühnerei dient als Referenzwert mit einer biologischen Wertigkeit von 100 – der Körper kann daraus besonders gut eigenes Eiweiß aufbauen."
+      },
+      {
+        id: 9,
+        category: "Makronährstoffe",
+        multi: true,
+        question: "Welche Aufgaben haben Fette im Körper?",
+        options: [
+          "Energielieferant (Brennstoff) und Reservestoff",
+          "Wärmeschutz sowie Schutz- und Polsterfunktion für Organe",
+          "Sie transportieren wasserlösliche Vitamine"
+        ],
+        correct: [0, 1],
+        explanation: "Fette liefern viel Energie, polstern Organe (z. B. Nieren), schützen vor Kälte und ermöglichen die Aufnahme fettlöslicher Vitamine (A, D, E, K)."
+      },
+      {
+        id: 10,
+        category: "Makronährstoffe",
+        multi: false,
+        question: "Worin stecken besonders viele Kohlenhydrate?",
+        options: [
+          "Brot, Nudeln, Reis und Kartoffeln",
+          "Milch und Käse",
+          "Tee und Mineralwasser"
+        ],
+        correct: [0],
+        explanation: "Getreideprodukte (Brot, Nudeln, Reis) und Kartoffeln sind unsere wichtigsten Stärkelieferanten und damit Hauptquellen für Kohlenhydrate."
+      },
+      {
+        id: 11,
+        category: "Makronährstoffe",
+        multi: true,
+        question: "Welche Aussagen über Ballaststoffe sind richtig?",
+        options: [
+          "Sie fördern die Verdauung und regen die Darmtätigkeit an",
+          "Sie sorgen für ein langes Sättigungsgefühl",
+          "Sie können Schadstoffe und Gallensäuren binden",
+          "Sie sind wichtige Brennstoffe mit vielen Kalorien"
+        ],
+        correct: [0, 1, 2],
+        explanation: "Ballaststoffe sind unverdauliche Pflanzenfasern. Sie machen lange satt und halten den Darm gesund, liefern aber fast keine Energie (kein Brennstoff!)."
+      },
+
+      // --- 3. Vitamine, Mineralstoffe & Sekundäre Pflanzenstoffe ---
+      {
+        id: 12,
+        category: "Mikronährstoffe",
+        multi: false,
+        question: "Was sind Vitamine genau?",
+        options: [
+          "Wirk- und Regelstoffe, die Lebensvorgänge steuern",
+          "Brennstoffe für schnelle Muskelenergie",
+          "Baustoffe für den Muskelaufbau"
+        ],
+        correct: [0],
+        explanation: "Vitamine gehören zu den Wirk- und Regelstoffen. Sie liefern keine Energie, sind aber lebensnotwendig für Stoffwechsel und Immunsystem."
+      },
+      {
+        id: 13,
+        category: "Mikronährstoffe",
+        multi: false,
+        question: "Welche Besonderheit gibt es bei der Löslichkeit von Vitaminen?",
+        options: [
+          "Es gibt wasserlösliche und fettlösliche Vitamine",
+          "Alle Vitamine lösen sich nur in Wasser",
+          "Alle Vitamine lösen sich nur in Fett"
+        ],
+        correct: [0],
+        explanation: "Man unterscheidet wasserlösliche Vitamine (B-Vitamine, Vitamin C) und fettlösliche Vitamine (E, D, K, A)."
+      },
+      {
+        id: 14,
+        category: "Mikronährstoffe",
+        multi: false,
+        question: "Welche Vitamine sind fettlöslich? (Merksatz: EDEKA)",
+        options: [
+          "Vitamin A, D, E, K",
+          "Vitamin B und C",
+          "Vitamin C, E, D"
+        ],
+        correct: [0],
+        explanation: "Merksatz EDEKA: Die Vitamine E, D, K und A sind fettlöslich. Der Körper kann sie nur zusammen mit etwas Fett aufnehmen."
+      },
+      {
+        id: 15,
+        category: "Mikronährstoffe",
+        multi: false,
+        question: "Ist Vitamin B wasserlöslich?",
+        options: [
+          "Ja, alle B-Vitamine und Vitamin C sind wasserlöslich",
+          "Nein, Vitamin B ist fettlöslich"
+        ],
+        correct: [0],
+        explanation: "Richtig! Die B-Vitamine und Vitamin C sind wasserlöslich und werden vom Körper kaum gespeichert."
+      },
+      {
+        id: 16,
+        category: "Mikronährstoffe",
+        multi: true,
+        question: "Was stärkt bzw. unterstützt Vitamin C im Körper?",
+        options: [
+          "Das Immunsystem (Abwehrkräfte)",
+          "Die Wundheilung",
+          "Den Aufbau von Bindegewebe",
+          "Es ist der wichtigste Baustoff für Zahnschmelz"
+        ],
+        correct: [0, 1, 2],
+        explanation: "Vitamin C schützt die Zellen, stärkt das Immunsystem und unterstützt Wundheilung sowie Bindegewebe. Für Knochen und Zähne ist vor allem Kalzium (Mineralstoff) + Vitamin D wichtig."
+      },
+      {
+        id: 17,
+        category: "Mikronährstoffe",
+        multi: false,
+        question: "In welchen Lebensmitteln steckt viel Vitamin A (bzw. Beta-Carotin als Vorstufe)?",
+        options: [
+          "Karotten, Spinat, Brokkoli, Fisch und Eigelb",
+          "Zucker, Salz und Mineralwasser",
+          "Weißmehl und Limonade"
+        ],
+        correct: [0],
+        explanation: "Tierische Quellen für Vitamin A sind z. B. Fisch, Eigelb und Milchprodukte; grünes und oranges Gemüse (Spinat, Karotten, Brokkoli) liefert Beta-Carotin."
+      },
+      {
+        id: 18,
+        category: "Mikronährstoffe",
+        multi: false,
+        question: "Welcher Nährstoff stärkt besonders unsere Knochen und Zähne?",
+        options: [
+          "Mineralstoffe (vor allem Kalzium)",
+          "Kohlenhydrate",
+          "Sekundäre Pflanzenstoffe"
+        ],
+        correct: [0],
+        explanation: "Mineralstoffe wie Kalzium und Phosphor sorgen für feste Knochen und Zähne."
+      },
+      {
+        id: 19,
+        category: "Mikronährstoffe",
+        multi: false,
+        question: "Welche Eigenschaften geben sekundäre Pflanzenstoffe den Pflanzen (und wirken gesundheitsfördernd im Körper)?",
+        options: [
+          "Sie sorgen für Farbe, Duft und Geschmack",
+          "Sie liefern dem Körper schnelle Energie",
+          "Sie ersetzen Eiweiß als Baustoff"
+        ],
+        correct: [0],
+        explanation: "Sekundäre Pflanzenstoffe geben Obst und Gemüse Farbe, Duft und Geschmack und schützen im menschlichen Körper vor Krankheiten."
+      },
+      {
+        id: 20,
+        category: "Mikronährstoffe",
+        multi: false,
+        question: "Was liefert Obst und Gemüse vor allem?",
+        options: [
+          "Viele Vitamine, Mineralstoffe, Ballaststoffe und Wasser",
+          "Vor allem viel Fett und Eiweiß",
+          "Ausschließlich Zucker"
+        ],
+        correct: [0],
+        explanation: "Obst und Gemüse sind reich an Vitaminen, Mineralstoffen, sekundären Pflanzenstoffen, Ballaststoffen und Wasser – bei wenig Kalorien."
+      },
+
+      // --- 4. Wasser & Flüssigkeitsbedarf ---
+      {
+        id: 21,
+        category: "Wasser & Trinken",
+        multi: false,
+        question: "Wie viel Wasser sollte ein Jugendlicher bzw. Erwachsener am Tag mindestens trinken (DGE-Empfehlung)?",
+        options: [
+          "Ca. 1,5 Liter (bei Hitze oder Sport 0,5 bis 1,5 Liter mehr)",
+          "Höchstens 0,5 Liter",
+          "Mindestens 5 Liter täglich"
+        ],
+        correct: [0],
+        explanation: "Die DGE empfiehlt rund 1,5 Liter Wasser oder ungesüßte Tees pro Tag – bei Hitze oder Sport entsprechend mehr."
+      },
+      {
+        id: 22,
+        category: "Wasser & Trinken",
+        multi: false,
+        question: "Wie vielen Gläsern Wasser entsprechen die empfohlenen ca. 1,5 Liter am Tag?",
+        options: [
+          "Etwa 6 Gläser (à 250 ml)",
+          "1 Glas",
+          "20 Gläser"
+        ],
+        correct: [0],
+        explanation: "6 Gläser mit je ca. 250 ml ergeben genau 1,5 Liter – eine gute Merkhilfe aus der Ernährungspyramide."
+      },
+      {
+        id: 23,
+        category: "Wasser & Trinken",
+        multi: false,
+        question: "Welches Lebensmittel enthält besonders viel Wasser (über 90 %)?",
+        options: [
+          "Erdbeere und Tomate (sowie Gurke, Wassermelone)",
+          "Nüsse und Butter",
+          "Knäckebrot und Nudeln"
+        ],
+        correct: [0],
+        explanation: "Erdbeeren und Tomaten bestehen zu über 90 % aus Wasser. (Bananen enthalten deutlich weniger Wasser als Erdbeeren/Tomaten.)"
+      },
+      {
+        id: 24,
+        category: "Wasser & Trinken",
+        multi: false,
+        question: "Wie lange kann ein Mensch ungefähr ohne Essen und ohne Trinken überleben?",
+        options: [
+          "Ca. 3–4 Wochen ohne Essen, aber nur 2–4 Tage ohne Trinken",
+          "Ca. 3–4 Tage ohne Essen und 4 Wochen ohne Trinken",
+          "Mehrere Monate ohne Trinken"
+        ],
+        correct: [0],
+        explanation: "Ohne Nahrung hält der Körper oft 3–4 Wochen durch, ohne Wasser jedoch meist nur 2 bis 4 Tage."
+      },
+
+      // --- 5. Ernährungspyramide, Ernährungskreis & DGE-Regeln ---
+      {
+        id: 25,
+        category: "Pyramide & Kreis",
+        multi: false,
+        question: "Aus wie vielen Ebenen besteht die deutsche Ernährungspyramide?",
+        options: [
+          "6 Ebenen",
+          "3 Ebenen",
+          "10 Ebenen"
+        ],
+        correct: [0],
+        explanation: "Die Ernährungspyramide hat 6 Ebenen (von unten: Getränke, Gemüse/Obst, Getreide/Kartoffeln, Milch/Tierisches, Fette/Öle, Extras)."
+      },
+      {
+        id: 26,
+        category: "Pyramide & Kreis",
+        multi: false,
+        question: "Was steht ganz unten in der 1. Ebene (Basis) der Ernährungspyramide?",
+        options: [
+          "Wasser und ungesüßte Getränke",
+          "Obst und Gemüse",
+          "Getreide und Kartoffeln"
+        ],
+        correct: [0],
+        explanation: "Die breite Basis ganz unten bilden Getränke (Wasser, ungesüßter Tee) – davon brauchen wir am meisten."
+      },
+      {
+        id: 27,
+        category: "Pyramide & Kreis",
+        multi: false,
+        question: "In welchen Ebenen der Ernährungspyramide stehen jeweils zwei verschiedene Lebensmittelgruppen nebeneinander?",
+        options: [
+          "In Ebene 4 (Milchprodukte + Fleisch/Fisch/Eier) und Ebene 5 (Fette/Öle)",
+          "In Ebene 1 und 2",
+          "In Ebene 5 und 6"
+        ],
+        correct: [0],
+        explanation: "In der 4. Ebene teilen sich Milchprodukte (links) und Fleisch/Fisch/Wurst/Eier (rechts) die Fläche. Auch die 5. Ebene ist in pflanzliche Öle und feste Fette unterteilt."
+      },
+      {
+        id: 28,
+        category: "Pyramide & Kreis",
+        multi: false,
+        question: "Wofür sind Milch und Milchprodukte besonders wichtig?",
+        options: [
+          "Für starke Zähne und Knochen (durch Kalzium und Eiweiß)",
+          "Als wichtigster Lieferant für Ballaststoffe",
+          "Als Ersatz für Trinkwasser"
+        ],
+        correct: [0],
+        explanation: "Milchprodukte liefern viel Kalzium und hochwertiges Eiweiß für Knochen, Zähne und Muskeln."
+      },
+      {
+        id: 29,
+        category: "Pyramide & Kreis",
+        multi: false,
+        question: "Was bedeutet die Ampelfarbe GELB in der Ernährungspyramide?",
+        options: [
+          "Von diesen Lebensmitteln soll man mäßig (in Maßen) verzehren",
+          "Davon darf man immer so viel essen, wie man möchte",
+          "Diese Lebensmittel sind komplett verboten"
+        ],
+        correct: [0],
+        explanation: "Grün = reichlich, Gelb = mäßig (tierische Produkte wie Milch, Fleisch, Fisch, Eier), Rot = sparsam (Fette, Süßes, Snacks)."
+      },
+      {
+        id: 30,
+        category: "Pyramide & Kreis",
+        multi: false,
+        question: "In welcher Ampelfarbe bzw. Ebene liegen die 'Extras' (Süßigkeiten, Chips, Limonade)?",
+        options: [
+          "In der roten Ebene (ganz oben an der Spitze)",
+          "In der grünen Ebene",
+          "In der gelben Ebene"
+        ],
+        correct: [0],
+        explanation: "Die Extras stehen ganz oben in der kleinen roten Spitze – man sollte sie nur selten und in kleinen Mengen essen."
+      },
+      {
+        id: 31,
+        category: "Pyramide & Kreis",
+        multi: false,
+        question: "Wie viel 'Extras' (Süßes/Knabbereien) erlaubt die Ernährungspyramide maximal pro Tag?",
+        options: [
+          "Maximal 1 kleine Handvoll (1 Portion)",
+          "2 große Hände voll",
+          "So viel man möchte"
+        ],
+        correct: [0],
+        explanation: "Höchstens 1 kleine Portion (1 Handvoll) pro Tag ist für Extras vorgesehen."
+      },
+      {
+        id: 32,
+        category: "Pyramide & Kreis",
+        multi: false,
+        question: "Was gilt als Maßstab für 1 Portion in der Ernährungspyramide?",
+        options: [
+          "Die eigene Hand (eine Handvoll / eine Faust)",
+          "Immer eine große Salatschüssel",
+          "Ein Suppenteller"
+        ],
+        correct: [0],
+        explanation: "Die eigene Hand wächst mit – deshalb entspricht 1 Portion immer etwa der eigenen Hand bzw. Faust (z. B. 1 Faust für Nudeln/Reis/Kartoffeln, 1–2 Hände für Obst/Gemüse)."
+      },
+      {
+        id: 33,
+        category: "Pyramide & Kreis",
+        multi: false,
+        question: "Wie groß ist eine Portion Nudeln, Reis oder Kartoffeln ungefähr?",
+        options: [
+          "Etwa eine Faust groß",
+          "So groß wie der eigene Fuß",
+          "Ein ganzer Kochtopf"
+        ],
+        correct: [0],
+        explanation: "Eine Beilagenportion (Nudeln, Reis, Kartoffeln) entspricht ungefähr der Größe der eigenen Faust."
+      },
+      {
+        id: 34,
+        category: "Pyramide & Kreis",
+        multi: false,
+        question: "Wer hat den Ernährungskreis und die Ernährungsempfehlungen für Deutschland entwickelt?",
+        options: [
+          "Die DGE (Deutsche Gesellschaft für Ernährung)",
+          "Die FIFA",
+          "Das Umweltbundesamt"
+        ],
+        correct: [0],
+        explanation: "Die DGE (Deutsche Gesellschaft für Ernährung) gibt den Ernährungskreis und die offiziellen Ernährungsregeln heraus."
+      },
+      {
+        id: 35,
+        category: "Pyramide & Kreis",
+        multi: false,
+        question: "Was ist ein wichtiger Unterschied zwischen Ernährungskreis und Ernährungspyramide?",
+        options: [
+          "Der Kreis zeigt die Mengenanteile (7 Gruppen), die Pyramide zusätzlich die täglichen Portionen und eine Ampelbewertung",
+          "Der Kreis gilt nur für Kinder, die Pyramide nur für Sportler",
+          "Im Ernährungskreis kommen keine Getränke vor"
+        ],
+        correct: [0],
+        explanation: "Der DGE-Ernährungskreis zeigt 7 Lebensmittelgruppen als Tortendiagramm (Mengenverhältnis). Die Pyramide ergänzt konkrete Portionen (Hände/Gläser) und die Ampelfarben."
+      },
+      {
+        id: 36,
+        category: "Pyramide & Kreis",
+        multi: false,
+        question: "Welche 7 Lebensmittelgruppen gehören zum DGE-Ernährungskreis?",
+        options: [
+          "1. Getränke, 2. Gemüse/Salat, 3. Obst, 4. Getreide/Kartoffeln, 5. Milch/-produkte, 6. Fleisch/Wurst/Fisch/Eier, 7. Öle/Fette",
+          "Nur Obst, Gemüse, Fleisch und Süßigkeiten",
+          "Wasser, Vitamine, Mineralstoffe, Eiweiß, Fett, Kohlenhydrate, Ballaststoffe"
+        ],
+        correct: [0],
+        explanation: "Der Ernährungskreis besteht aus 7 Gruppen. Süßigkeiten bilden dort kein eigenes Segment, sondern sind nur ein kleiner Randhinweis."
+      },
+      {
+        id: 37,
+        category: "Pyramide & Kreis",
+        multi: true,
+        question: "Welche Aussagen gehören zu den DGE-Ernährungsregeln ('Gut essen und trinken')?",
+        options: [
+          "Bei Getreideprodukten ist Vollkorn die beste Wahl",
+          "Pflanzliche Öle (z. B. Rapsöl) bevorzugen",
+          "Süßes, Salziges und Fettiges besser stehen lassen",
+          "Täglich mindestens 500 g Wurst und Fleisch essen"
+        ],
+        correct: [0, 1, 2],
+        explanation: "Die DGE empfiehlt: Vollkorn bevorzugen, pflanzliche Öle nutzen, viel Obst/Gemüse & Hülsenfrüchte essen und Süßes, Salziges sowie Fettiges reduzieren."
+      },
+      {
+        id: 38,
+        category: "Pyramide & Kreis",
+        multi: false,
+        question: "Welche Lebensmittel gehören zu den Hülsenfrüchten?",
+        options: [
+          "Erbsen, Linsen, Bohnen, Sojabohnen (und botanisch auch Erdnüsse)",
+          "Äpfel, Birnen und Pflaumen",
+          "Kartoffeln, Karotten und Gurken"
+        ],
+        correct: [0],
+        explanation: "Erbsen, Linsen, Bohnen und Soja sind typische Hülsenfrüchte – sie liefern viel pflanzliches Eiweiß und Ballaststoffe."
+      },
+
+      // --- 6. Energiebedarf & Mahlzeitenverteilung ---
+      {
+        id: 39,
+        category: "Energiebedarf",
+        multi: false,
+        question: "Woraus setzt sich der Gesamtenergiebedarf eines Menschen zusammen?",
+        options: [
+          "Grundumsatz + Leistungsumsatz",
+          "Grundumsatz + Trinkmenge",
+          "Körpergröße + Schlafdauer"
+        ],
+        correct: [0],
+        explanation: "Gesamtenergiebedarf = Grundumsatz (Energie in völliger Ruhe für Herz, Atmung, Organe) + Leistungsumsatz (Energie für Bewegung, Arbeit, Sport)."
+      },
+      {
+        id: 40,
+        category: "Energiebedarf",
+        multi: false,
+        question: "Welchen Anteil am Tages-Energiebedarf sollte das Frühstück ungefähr abdecken?",
+        options: [
+          "25 %",
+          "10 %",
+          "50 %"
+        ],
+        correct: [0],
+        explanation: "Empfohlene Verteilung: Frühstück 25 %, Mittagessen 30 %, Abendessen 25 % und die zwei Zwischenmahlzeiten zusammen 20 %."
+      },
+      {
+        id: 41,
+        category: "Energiebedarf",
+        multi: false,
+        question: "Welchen Anteil am Gesamtenergiebedarf haben die beiden Zwischenmahlzeiten zusammen?",
+        options: [
+          "20 % (je ca. 10 %)",
+          "40 %",
+          "5 %"
+        ],
+        correct: [0],
+        explanation: "Vormittags- und Nachmittagssnack machen zusammen etwa 20 % (2 × 10 %) des Tagesenergiebedarfs aus."
+      },
+      {
+        id: 42,
+        category: "Energiebedarf",
+        multi: false,
+        question: "Welchen Anteil am Gesamtenergiebedarf sollte das Mittagessen ausmachen?",
+        options: [
+          "30 %",
+          "50 %",
+          "10 %"
+        ],
+        correct: [0],
+        explanation: "Das Mittagessen liefert als größte Hauptmahlzeit rund 30 % der Tagesenergie."
+      },
+      {
+        id: 43,
+        category: "Energiebedarf",
+        multi: false,
+        question: "Welchen Anteil am Gesamtenergiebedarf sollte das Abendessen haben?",
+        options: [
+          "25 %",
+          "40 %",
+          "35 %"
+        ],
+        correct: [0],
+        explanation: "25 % Frühstück + 10 % Zwischenmahlzeit + 30 % Mittag + 10 % Zwischenmahlzeit + 25 % Abendessen = 100 %."
+      },
+
+      // --- 7. Grundbegriffe der Ernährung (Hunger, Durst, Essgründe) ---
+      {
+        id: 44,
+        category: "Grundbegriffe",
+        multi: false,
+        question: "Was ist der biologische Hauptgrund, warum wir essen?",
+        options: [
+          "Weil unser Körper Energie und Nährstoffe zum Leben braucht",
+          "Damit wir danach aufs Handy schauen können",
+          "Um schlechte Laune zu bekommen"
+        ],
+        correct: [0],
+        explanation: "Essen liefert dem Körper lebensnotwendige Energie (Brennstoffe) sowie Bau- und Wirkstoffe."
+      },
+      {
+        id: 45,
+        category: "Grundbegriffe",
+        multi: false,
+        question: "Welches ist ein typisches Körpersignal bei Hunger (Unterzuckerung)?",
+        options: [
+          "Magenknurren, Konzentrationsschwäche und schlechte Laune ('hangry')",
+          "Man kann plötzlich fliegen",
+          "Man bekommt Superkräfte"
+        ],
+        correct: [0],
+        explanation: "Bei Hunger sinkt der Blutzuckerspiegel – typische Signale sind Magenknurren, Müdigkeit, Gereiztheit und Konzentrationsabfall."
+      },
+      {
+        id: 46,
+        category: "Grundbegriffe",
+        multi: false,
+        question: "Was sind typische Körpersignale bei starkem Durst / Flüssigkeitsmangel?",
+        options: [
+          "Trockener Mund, Kopfschmerzen, Schwindel bis hin zum Umkippen (Kreislaufkollaps)",
+          "Man beginnt zu schweben",
+          "Man hat überhaupt keinen Durst mehr"
+        ],
+        correct: [0],
+        explanation: "Flüssigkeitsmangel führt zu trockenem Mund, dunklem Urin, Kopfschmerzen, Konzentrationsstörungen und bei starkem Mangel zu Kreislaufproblemen (Umkippen)."
+      }
+    ];
+
+    /* =========================================================
+       SOUND EFFECTS (Web Audio API - zero external files!)
+       ========================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+
+        if (type === "tick") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.09);
+        } else if (type === "reveal") {
+          [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.12, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.28);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.3);
+          });
+        } else if (type === "point") {
+          [660, 990].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.09);
+            gain.gain.setValueAtTime(0.14, now + i * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.22);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.25);
+          });
+        } else if (type === "drumroll") {
+          // Rising suspense snare/timpani pulses
+          for (let i = 0; i < 16; i++) {
+            const t = now + i * 0.13;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(110 + i * 8, t);
+            gain.gain.setValueAtTime(0.04 + i * 0.006, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(t); osc.stop(t + 0.12);
+          }
+        } else if (type === "fanfare") {
+          // Grand celebratory brass-like chord fanfare
+          const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50, 1318.51];
+          const times = [0, 0.11, 0.22, 0.35, 0.52, 0.66, 0.82];
+          const durs  = [0.25, 0.25, 0.25, 0.35, 0.25, 0.3, 0.9];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + times[i]);
+            gain.gain.setValueAtTime(0.16, now + times[i]);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + times[i] + durs[i]);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now + times[i]); osc.stop(now + times[i] + durs[i] + 0.02);
+          });
+        }
+      } catch (e) {}
+    }
+
+    /* =========================================================
+       CONFETTI & FIREWORKS PARTICLE ENGINE
+       ========================================================= */
+    let animFrameId = null;
+
+    function launchConfetti(durationMs = 2400) {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#8b5cf6", "#ef4444", "#fde047"];
+      const pieces = Array.from({ length: 140 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 8 + Math.random() * 8,
+        h: 6 + Math.random() * 10,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 3 + Math.random() * 5,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vrot: -6 + Math.random() * 12
+      }));
+
+      const end = Date.now() + durationMs;
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (Date.now() < end) {
+          animFrameId = requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(frame);
+    }
+
+    function launchGrandFireworks(durationMs = 6500) {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#fde047", "#f59e0b", "#10b981", "#38bdf8", "#f472b6", "#a78bfa", "#fb7185"];
+      const confetti = Array.from({ length: 160 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 8 + Math.random() * 9,
+        h: 6 + Math.random() * 10,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.8 + Math.random() * 4.5,
+        vx: -2.2 + Math.random() * 4.4,
+        rot: Math.random() * 360,
+        vrot: -7 + Math.random() * 14
+      }));
+
+      let sparks = [];
+      function spawnBurst() {
+        const cx = canvas.width * (0.2 + Math.random() * 0.6);
+        const cy = canvas.height * (0.15 + Math.random() * 0.38);
+        const burstColor = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 48; i++) {
+          const angle = (Math.PI * 2 * i) / 48 + Math.random() * 0.1;
+          const speed = 2.5 + Math.random() * 5.5;
+          sparks.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color: burstColor,
+            size: 2.5 + Math.random() * 2.5
+          });
+        }
+      }
+
+      spawnBurst();
+      setTimeout(spawnBurst, 450);
+      setTimeout(spawnBurst, 950);
+      setTimeout(spawnBurst, 1600);
+      setTimeout(spawnBurst, 2400);
+
+      const end = Date.now() + durationMs;
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Confetti
+        confetti.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > canvas.height && Date.now() < end - 1800) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+
+        // Firework sparks
+        sparks.forEach(s => {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.06; // gravity
+          s.vx *= 0.98;
+          s.vy *= 0.98;
+          s.alpha -= 0.016;
+          if (s.alpha > 0) {
+            ctx.save();
+            ctx.globalAlpha = s.alpha;
+            ctx.fillStyle = s.color;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+        sparks = sparks.filter(s => s.alpha > 0);
+
+        if (Date.now() < end) {
+          animFrameId = requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(frame);
+    }
+
+    /* =========================================================
+       SOLO MODE STATE & LOGIC
+       ========================================================= */
+    let selectedCategory = "Alle";
+    let currentQuiz = [];
+    let currentIndex = 0;
+    let selectedOptions = new Set();
+    let answered = false;
+    let roundScore = 0;
+    let streak = 0;
+
+    let progress = JSON.parse(localStorage.getItem("aes_quiz_progress") || '{"mastered":[],"wrong":[]}');
+
+    function saveProgress() {
+      localStorage.setItem("aes_quiz_progress", JSON.stringify(progress));
+      updateStats();
+    }
+
+    function updateStats() {
+      document.getElementById("stat-total").textContent = QUESTIONS.length;
+      document.getElementById("stat-mastered").textContent = progress.mastered.length;
+      document.getElementById("stat-streak").textContent = streak + " 🔥";
+      document.getElementById("wrong-count").textContent = progress.wrong.length;
+      document.getElementById("btn-retry-wrong").disabled = progress.wrong.length === 0;
+      document.getElementById("btn-retry-wrong").style.opacity = progress.wrong.length === 0 ? "0.5" : "1";
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById("category-grid");
+      const cats = ["Alle", ...new Set(QUESTIONS.map(q => q.category))];
+      grid.innerHTML = "";
+      cats.forEach(cat => {
+        const count = cat === "Alle" ? QUESTIONS.length : QUESTIONS.filter(q => q.category === cat).length;
+        const btn = document.createElement("button");
+        btn.className = "cat-btn" + (selectedCategory === cat ? " active" : "");
+        btn.innerHTML = `<span class="cat-title">${cat}</span><span class="cat-count">${count} Fragen</span>`;
+        btn.onclick = () => {
+          selectedCategory = cat;
+          renderCategories();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz(mode) {
+      let pool = [];
+      if (mode === "wrong") {
+        pool = QUESTIONS.filter(q => progress.wrong.includes(q.id));
+        if (pool.length === 0) return;
+      } else {
+        pool = selectedCategory === "Alle"
+          ? [...QUESTIONS]
+          : QUESTIONS.filter(q => q.category === selectedCategory);
+      }
+
+      currentQuiz = shuffle(pool).map(q => ({
+        ...q,
+        shuffledOptions: shuffle(q.options.map((text, idx) => ({
+          text,
+          isCorrect: q.correct.includes(idx)
+        })))
+      }));
+
+      currentIndex = 0;
+      roundScore = 0;
+      showScreen("screen-quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = currentQuiz[currentIndex];
+      selectedOptions.clear();
+      answered = false;
+
+      document.getElementById("q-counter").textContent = `Frage ${currentIndex + 1} von ${currentQuiz.length}`;
+      document.getElementById("q-score-live").textContent = `Punkte: ${roundScore}`;
+      document.getElementById("progress-fill").style.width = `${(currentIndex / currentQuiz.length) * 100}%`;
+
+      document.getElementById("q-category").textContent = q.category;
+      document.getElementById("q-hint").textContent = q.multi
+        ? "☑️ Mehrere Antworten möglich"
+        : "🔘 Eine richtige Antwort";
+      document.getElementById("q-text").textContent = q.question;
+
+      const list = document.getElementById("options-list");
+      list.innerHTML = "";
+      const letters = ["A", "B", "C", "D", "E"];
+
+      q.shuffledOptions.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-item " + (q.multi ? "multi" : "single");
+        btn.innerHTML = `<span class="option-marker">${letters[idx]}</span><span>${opt.text}</span>`;
+        btn.onclick = () => toggleOption(idx, btn);
+        list.appendChild(btn);
+      });
+
+      document.getElementById("feedback-box").className = "feedback-box";
+      document.getElementById("btn-submit").classList.remove("hidden");
+      document.getElementById("btn-next").classList.add("hidden");
+    }
+
+    function toggleOption(idx, btnEl) {
+      if (answered) return;
+      const q = currentQuiz[currentIndex];
+      const items = document.querySelectorAll(".option-item");
+
+      if (!q.multi) {
+        selectedOptions.clear();
+        items.forEach(el => el.classList.remove("selected"));
+        selectedOptions.add(idx);
+        btnEl.classList.add("selected");
+      } else {
+        if (selectedOptions.has(idx)) {
+          selectedOptions.delete(idx);
+          btnEl.classList.remove("selected");
+        } else {
+          selectedOptions.add(idx);
+          btnEl.classList.add("selected");
+        }
+      }
+    }
+
+    function submitAnswer() {
+      if (answered) return;
+      if (selectedOptions.size === 0) {
+        alert("Bitte wähle mindestens eine Antwort aus!");
+        return;
+      }
+      answered = true;
+      const q = currentQuiz[currentIndex];
+      const items = document.querySelectorAll(".option-item");
+
+      let allCorrect = true;
+      q.shuffledOptions.forEach((opt, idx) => {
+        const isSel = selectedOptions.has(idx);
+        const el = items[idx];
+        el.classList.add("disabled");
+        el.classList.remove("selected");
+
+        if (opt.isCorrect && isSel) el.classList.add("correct");
+        else if (!opt.isCorrect && isSel) { el.classList.add("wrong"); allCorrect = false; }
+        else if (opt.isCorrect && !isSel) { el.classList.add("missed"); allCorrect = false; }
+      });
+
+      const fb = document.getElementById("feedback-box");
+      const fbTitle = document.getElementById("feedback-title");
+      const fbText = document.getElementById("feedback-text");
+
+      if (allCorrect) {
+        roundScore++;
+        streak++;
+        fb.className = "feedback-box show ok";
+        fbTitle.textContent = "🎉 Richtig!";
+        if (!progress.mastered.includes(q.id)) progress.mastered.push(q.id);
+        progress.wrong = progress.wrong.filter(id => id !== q.id);
+      } else {
+        streak = 0;
+        fb.className = "feedback-box show bad";
+        fbTitle.textContent = "❌ Nicht ganz richtig";
+        if (!progress.wrong.includes(q.id)) progress.wrong.push(q.id);
+        progress.mastered = progress.mastered.filter(id => id !== q.id);
+      }
+
+      fbText.textContent = q.explanation;
+      saveProgress();
+
+      document.getElementById("q-score-live").textContent = `Punkte: ${roundScore}`;
+      document.getElementById("btn-submit").classList.add("hidden");
+      const nextBtn = document.getElementById("btn-next");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = currentIndex === currentQuiz.length - 1 ? "Auswertung anzeigen 🏆" : "Nächste Frage →";
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < currentQuiz.length) renderQuestion();
+      else showResult();
+    }
+
+    function showResult() {
+      showScreen("screen-result");
+      const pct = Math.round((roundScore / currentQuiz.length) * 100);
+      document.getElementById("res-percent").textContent = pct + "%";
+      document.getElementById("res-detail").textContent =
+        `Du hast ${roundScore} von ${currentQuiz.length} Fragen richtig beantwortet.`;
+
+      let title = "Super gemacht! Du bist top vorbereitet! 🌟";
+      if (pct < 50) title = "Guter Start – übe die falschen Fragen noch einmal! 💪";
+      else if (pct < 85) title = "Schon richtig stark! Noch ein Feinschliff vor der Arbeit! 👍";
+      document.getElementById("res-title").textContent = title;
+      if (pct >= 80) launchConfetti(2000);
+
+      document.getElementById("res-retry-btn").style.display = progress.wrong.length > 0 ? "inline-flex" : "none";
+    }
+
+    function openFlashcards() {
+      showScreen("screen-cards");
+      const container = document.getElementById("flashcards-list");
+      container.innerHTML = "";
+      QUESTIONS.forEach((q, i) => {
+        const correctTexts = q.correct.map(idx => q.options[idx]).join(" • ");
+        const card = document.createElement("div");
+        card.className = "flashcard";
+        card.innerHTML = `
+          <div style="font-size:0.75rem; font-weight:700; color:var(--primary); text-transform:uppercase; margin-bottom:4px;">
+            ${i + 1}. ${q.category}
+          </div>
+          <div class="fc-q">${q.question}</div>
+          <div class="fc-a hidden">
+            ✅ ${correctTexts}
+            <div class="fc-exp">${q.explanation}</div>
+          </div>
+        `;
+        card.onclick = () => card.querySelector(".fc-a").classList.toggle("hidden");
+        container.appendChild(card);
+      });
+    }
+
+    /* =========================================================
+       CLASSROOM SHOW MODE LOGIC
+       ========================================================= */
+    const TEAM_COLORS = [
+      { name: "Team Vitamine 🍊", color: "#f59e0b", bg: "rgba(245, 158, 11, 0.16)" },
+      { name: "Team Proteine 💪", color: "#3b82f6", bg: "rgba(59, 130, 246, 0.16)" },
+      { name: "Team Vollkorn 🌾", color: "#10b981", bg: "rgba(16, 185, 129, 0.16)" },
+      { name: "Team Mineralstoffe 💎", color: "#ec4899", bg: "rgba(236, 72, 153, 0.16)" }
+    ];
+
+    let showTeams = [];
+    let showQuestions = [];
+    let showQIndex = 0;
+    let showRevealed = false;
+    let showTimerMax = 30;
+    let showTimerLeft = 30;
+    let showTimerInterval = null;
+    let showTimerPaused = false;
+    let awardedThisQuestion = new Set();
+
+    function openClassroomSetup() {
+      document.body.classList.add("classroom-active");
+      const catSel = document.getElementById("show-category");
+      const cats = ["Alle Themen gemischt", ...new Set(QUESTIONS.map(q => q.category))];
+      catSel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
+      renderTeamInputs();
+      showScreen("screen-show-setup");
+    }
+
+    function exitClassroom() {
+      clearInterval(showTimerInterval);
+      document.body.classList.remove("classroom-active");
+      goHome();
+    }
+
+    function renderTeamInputs() {
+      const count = parseInt(document.getElementById("show-team-count").value, 10);
+      const grid = document.getElementById("team-inputs-grid");
+      grid.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const preset = TEAM_COLORS[i];
+        const div = document.createElement("div");
+        div.className = "team-input-card";
+        div.style.borderColor = preset.color;
+        div.innerHTML = `
+          <span style="font-size:0.78rem; font-weight:800; color:${preset.color}; text-transform:uppercase;">Team ${i + 1}</span>
+          <input type="text" class="team-input" id="team-name-${i}" value="${preset.name}" />
+        `;
+        grid.appendChild(div);
+      }
+    }
+
+    function startClassroomShow() {
+      soundEnabled = document.getElementById("show-sound-toggle").checked;
+      document.getElementById("btn-sound-icon").textContent = soundEnabled ? "🔊" : "🔇";
+
+      const count = parseInt(document.getElementById("show-team-count").value, 10);
+      showTeams = [];
+      for (let i = 0; i < count; i++) {
+        const val = document.getElementById(`team-name-${i}`).value.trim() || `Team ${i + 1}`;
+        showTeams.push({
+          name: val,
+          score: 0,
+          color: TEAM_COLORS[i].color,
+          bg: TEAM_COLORS[i].bg
+        });
+      }
+
+      const cat = document.getElementById("show-category").value;
+      const limit = parseInt(document.getElementById("show-q-limit").value, 10);
+      showTimerMax = parseInt(document.getElementById("show-timer-sec").value, 10);
+
+      let pool = cat === "Alle Themen gemischt"
+        ? [...QUESTIONS]
+        : QUESTIONS.filter(q => q.category === cat);
+
+      showQuestions = shuffle(pool).slice(0, limit).map(q => ({
+        ...q,
+        shuffledOptions: shuffle(q.options.map((text, idx) => ({
+          text,
+          isCorrect: q.correct.includes(idx)
+        })))
+      }));
+
+      showQIndex = 0;
+      playTone("reveal");
+      showScreen("screen-show-play");
+      renderShowQuestion();
+    }
+
+    function renderShowScoreboard(highlightTeamIdx = -1) {
+      const board = document.getElementById("show-scoreboard");
+      board.innerHTML = "";
+
+      showTeams.forEach((t, idx) => {
+        const pill = document.createElement("div");
+        pill.className = "team-pill" + (idx === highlightTeamIdx ? " pulse-point" : "");
+        pill.style.borderColor = t.color;
+        pill.style.background = t.bg;
+
+        pill.innerHTML = `
+          <div style="font-weight:800; font-size:1.05rem; color:#f8fafc;">${t.name}</div>
+          <div class="team-score-val" style="color:${t.color};">${t.score}</div>
+        `;
+        board.appendChild(pill);
+      });
+    }
+
+    function renderShowQuestion() {
+      const q = showQuestions[showQIndex];
+      showRevealed = false;
+      awardedThisQuestion.clear();
+
+      document.getElementById("show-q-badge").textContent = `Frage ${showQIndex + 1} / ${showQuestions.length}`;
+      document.getElementById("show-cat-badge").textContent = q.category;
+      const multiBadge = document.getElementById("show-multi-badge");
+      if (q.multi) multiBadge.classList.remove("hidden");
+      else multiBadge.classList.add("hidden");
+
+      document.getElementById("show-q-text").textContent = q.question;
+
+      // Render big colored tiles
+      const grid = document.getElementById("show-options-grid");
+      grid.innerHTML = "";
+      const shapes = ["▲", "◆", "●", "■", "★"];
+
+      q.shuffledOptions.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "show-tile";
+        btn.innerHTML = `
+          <span class="tile-shape">${shapes[idx]}</span>
+          <span>${opt.text}</span>
+        `;
+        btn.onclick = () => {
+          if (!showRevealed) revealShowAnswer();
+        };
+        grid.appendChild(btn);
+      });
+
+      document.getElementById("show-explanation").classList.add("hidden");
+      document.getElementById("award-section").classList.add("hidden");
+      document.getElementById("pre-reveal-hint").classList.remove("hidden");
+      document.getElementById("btn-show-reveal").classList.remove("hidden");
+      document.getElementById("btn-show-next").classList.add("hidden");
+
+      renderShowScoreboard();
+      startShowTimer();
+    }
+
+    function startShowTimer() {
+      clearInterval(showTimerInterval);
+      const box = document.getElementById("show-timer-box");
+      const valEl = document.getElementById("show-timer-val");
+      if (showTimerMax === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      showTimerLeft = showTimerMax;
+      showTimerPaused = false;
+      document.getElementById("btn-timer-pause").textContent = "⏸";
+      valEl.textContent = showTimerLeft;
+      valEl.classList.remove("warning");
+
+      showTimerInterval = setInterval(() => {
+        if (showTimerPaused || showRevealed) return;
+        showTimerLeft--;
+        valEl.textContent = showTimerLeft;
+        if (showTimerLeft <= 5 && showTimerLeft > 0) {
+          valEl.classList.add("warning");
+          playTone("tick");
+        }
+        if (showTimerLeft <= 0) {
+          clearInterval(showTimerInterval);
+          valEl.textContent = "0";
+          playTone("tick");
+        }
+      }, 1000);
+    }
+
+    function toggleTimerPause() {
+      showTimerPaused = !showTimerPaused;
+      document.getElementById("btn-timer-pause").textContent = showTimerPaused ? "▶️" : "⏸";
+    }
+
+    function toggleSoundQuick() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("btn-sound-icon").textContent = soundEnabled ? "🔊" : "🔇";
+    }
+
+    function revealShowAnswer() {
+      if (showRevealed) return;
+      showRevealed = true;
+      clearInterval(showTimerInterval);
+      playTone("reveal");
+
+      const q = showQuestions[showQIndex];
+      const tiles = document.querySelectorAll(".show-tile");
+
+      q.shuffledOptions.forEach((opt, idx) => {
+        const tile = tiles[idx];
+        tile.classList.add("locked");
+        if (opt.isCorrect) {
+          tile.classList.add("revealed-correct");
+        } else {
+          tile.classList.add("dimmed");
+        }
+      });
+
+      document.getElementById("show-exp-text").textContent = q.explanation;
+      document.getElementById("show-explanation").classList.remove("hidden");
+
+      // Show point award buttons for each team
+      const awardBtns = document.getElementById("award-btns");
+      awardBtns.innerHTML = "";
+      showTeams.forEach((t, idx) => {
+        const b = document.createElement("button");
+        b.className = "btn-award";
+        b.style.background = t.color;
+        b.textContent = `+100 ${t.name}`;
+        b.onclick = () => awardPointToTeam(idx, b);
+        awardBtns.appendChild(b);
+      });
+
+      document.getElementById("pre-reveal-hint").classList.add("hidden");
+      document.getElementById("award-section").classList.remove("hidden");
+      document.getElementById("btn-show-reveal").classList.add("hidden");
+
+      const nextBtn = document.getElementById("btn-show-next");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = showQIndex === showQuestions.length - 1 ? "🏆 Siegerehrung starten!" : "Nächste Frage →";
+    }
+
+    function awardPointToTeam(teamIdx, btnEl) {
+      if (awardedThisQuestion.has(teamIdx)) {
+        awardedThisQuestion.delete(teamIdx);
+        showTeams[teamIdx].score -= 100;
+        btnEl.classList.remove("awarded");
+        btnEl.textContent = `+100 ${showTeams[teamIdx].name}`;
+      } else {
+        awardedThisQuestion.add(teamIdx);
+        showTeams[teamIdx].score += 100;
+        btnEl.classList.add("awarded");
+        btnEl.textContent = `✓ ${showTeams[teamIdx].name}`;
+        playTone("point");
+      }
+      renderShowScoreboard(teamIdx);
+    }
+
+    function nextShowQuestion() {
+      showQIndex++;
+      if (showQIndex < showQuestions.length) {
+        renderShowQuestion();
+      } else {
+        showClassroomPodium();
+      }
+    }
+
+    function animateNumber(el, target, duration = 1200) {
+      const startTime = performance.now();
+      function update(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(eased * target);
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+
+    function showClassroomPodium() {
+      clearInterval(showTimerInterval);
+      showScreen("screen-show-podium");
+
+      const suspenseEl = document.getElementById("finale-suspense");
+      const revealEl = document.getElementById("finale-reveal");
+      suspenseEl.classList.remove("hidden");
+      revealEl.classList.add("hidden");
+
+      // Re-trigger suspense bar animation
+      const fill = suspenseEl.querySelector(".suspense-fill");
+      fill.style.animation = "none";
+      fill.offsetHeight;
+      fill.style.animation = "fillSuspense 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards";
+
+      playTone("drumroll");
+
+      setTimeout(() => {
+        suspenseEl.classList.add("hidden");
+        revealEl.classList.remove("hidden");
+        buildAndAnimatePodium();
+      }, 2350);
+    }
+
+    function buildAndAnimatePodium() {
+      const sorted = [...showTeams].sort((a, b) => b.score - a.score);
+      const topScore = sorted[0].score;
+      const winners = sorted.filter(t => t.score === topScore);
+
+      document.getElementById("podium-winner-title").textContent =
+        winners.length > 1
+          ? `Unentschieden! ${winners.map(w => w.name).join(" & ")} gewinnen!`
+          : `🏆 Platz 1: ${sorted[0].name}!`;
+
+      // Visual arrangement: [2nd left, 1st center, 3rd right]
+      // Staggered reveal order: 3rd place -> 2nd place -> 1st place (grand champion!)
+      const podiumOrder = [];
+      if (sorted[1]) podiumOrder.push({ team: sorted[1], rank: 2, height: 145, medal: "🥈", delay: 650 });
+      if (sorted[0]) podiumOrder.push({ team: sorted[0], rank: 1, height: 205, medal: "👑", delay: 1350 });
+      if (sorted[2]) podiumOrder.push({ team: sorted[2], rank: 3, height: 105, medal: "🥉", delay: 100 });
+
+      const podiumWrap = document.getElementById("podium-wrap");
+      podiumWrap.innerHTML = "";
+
+      podiumOrder.forEach((item) => {
+        const col = document.createElement("div");
+        col.className = `podium-col rank-${item.rank}`;
+        const iconHtml = item.rank === 1
+          ? `<div class="crown-float" style="margin-bottom:4px;">${item.medal}</div>`
+          : `<div style="font-size:2.3rem; margin-bottom:4px;">${item.medal}</div>`;
+
+        col.innerHTML = `
+          ${iconHtml}
+          <div style="font-weight:900; font-size:${item.rank === 1 ? '1.15rem' : '1rem'}; margin-bottom:8px; color:white;">
+            ${item.team.name}
+          </div>
+          <div class="podium-block" style="height:${item.height}px; background:linear-gradient(180deg, ${item.team.color}, #0f172a);">
+            <span class="podium-score-num" style="font-size:${item.rank === 1 ? '1.95rem' : '1.5rem'};">0</span>
+            <span style="font-size:0.75rem; opacity:0.85; letter-spacing:0.06em;">PUNKTE</span>
+          </div>
+        `;
+        podiumWrap.appendChild(col);
+
+        setTimeout(() => {
+          col.classList.add("reveal-step");
+          const numEl = col.querySelector(".podium-score-num");
+          animateNumber(numEl, item.team.score, 1100);
+          if (item.rank === 1) {
+            triggerFinaleCelebration();
+          } else {
+            playTone("point");
+          }
+        }, item.delay);
+      });
+
+      const others = document.getElementById("other-teams-list");
+      others.innerHTML = "";
+      sorted.slice(3).forEach((t, idx) => {
+        const row = document.createElement("div");
+        row.style.cssText = "background:rgba(15,23,42,0.75); padding:12px 18px; border-radius:12px; display:flex; justify-content:space-between; font-weight:700; border:1px solid rgba(255,255,255,0.1);";
+        row.innerHTML = `<span>Platz ${idx + 4}: ${t.name}</span><span style="color:${t.color};">${t.score} Punkte</span>`;
+        others.appendChild(row);
+      });
+    }
+
+    function triggerFinaleCelebration() {
+      playTone("fanfare");
+      launchGrandFireworks(6500);
+    }
+
+    function confirmExitShow() {
+      if (confirm("Klassen-Quiz wirklich beenden?")) {
+        exitClassroom();
+      }
+    }
+
+    /* =========================================================
+       NAVIGATION & INIT
+       ========================================================= */
+    function showScreen(id) {
+      [
+        "screen-start",
+        "screen-quiz",
+        "screen-result",
+        "screen-cards",
+        "screen-show-setup",
+        "screen-show-play",
+        "screen-show-podium"
+      ].forEach(s => document.getElementById(s).classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function goHome() {
+      renderCategories();
+      updateStats();
+      showScreen("screen-start");
+    }
+
+    function resetProgress() {
+      if (confirm("Möchtest du deinen gespeicherten Lernstand wirklich löschen?")) {
+        progress = { mastered: [], wrong: [] };
+        streak = 0;
+        saveProgress();
+      }
+    }
+
+    // Init
+    renderCategories();
+    updateStats();
+  </script>
+</body>
+</html>
